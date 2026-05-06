@@ -1,0 +1,623 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Tareas del cole</title>
+
+  <!-- 1) Cargo la fuente Montserrat -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;650;700;750&display=swap" rel="stylesheet">
+
+  <style>
+    :root{
+      --bg:#0b1220;
+      --card:#111a2e;
+      --text:#eaf0ff;
+      --muted:#a9b4d6;
+      --border:rgba(255,255,255,.10);
+      --shadow: 0 16px 40px rgba(0,0,0,.35);
+
+      --btnBg: rgba(124,92,255,.22);
+      --btnBgHover: rgba(124,92,255,.30);
+
+      --dangerBg: rgba(255,77,109,.14);
+      --dangerBgHover: rgba(255,77,109,.20);
+
+      --ok:#2dd4bf;
+      --warn:#fbbf24;
+      --bad:#fb7185;
+      --accent:#7c5cff;
+    }
+
+    [data-theme="light"]{
+      --bg:#f6f7fb;
+      --card:#ffffff;
+      --text:#0b1220;
+      --muted:#4b5563;
+      --border:rgba(11,18,32,.12);
+      --shadow: 0 16px 40px rgba(11,18,32,.12);
+
+      --btnBg: rgba(124,92,255,.14);
+      --btnBgHover: rgba(124,92,255,.20);
+
+      --dangerBg: rgba(255,77,109,.10);
+      --dangerBgHover: rgba(255,77,109,.16);
+    }
+
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      /* 2) Uso Montserrat como fuente principal */
+      font-family: "Montserrat", system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+      background:
+        radial-gradient(900px 600px at 20% 10%, rgba(124,92,255,.18), transparent 55%),
+        radial-gradient(900px 600px at 80% 30%, rgba(45,212,191,.14), transparent 60%),
+        var(--bg);
+      color:var(--text);
+      min-height:100vh;
+      display:flex;
+      align-items:flex-start;
+      justify-content:center;
+      padding:28px 14px;
+    }
+
+    .app{
+      width:min(860px, 100%);
+      background: color-mix(in oklab, var(--card) 86%, transparent);
+      border:1px solid var(--border);
+      border-radius:18px;
+      padding:18px;
+      backdrop-filter: blur(10px);
+      box-shadow: var(--shadow);
+    }
+
+    header{
+      display:flex;
+      gap:12px;
+      align-items:flex-start;
+      justify-content:space-between;
+      margin-bottom:14px;
+    }
+
+    h1{margin:0;font-size:22px;letter-spacing:.2px}
+    .subtitle{margin:4px 0 0;color:var(--muted);font-size:13px;max-width:52ch}
+
+    .topRight{
+      display:flex;
+      gap:10px;
+      align-items:center;
+    }
+
+    .pill{
+      border:1px solid var(--border);
+      border-radius:999px;
+      padding:8px 10px;
+      color:var(--muted);
+      font-size:12px;
+      align-self:flex-start;
+      background: color-mix(in oklab, var(--card) 80%, transparent);
+    }
+
+    .toggle{
+      padding:8px 10px;
+      border-radius:999px;
+      border:1px solid var(--border);
+      background: color-mix(in oklab, var(--card) 80%, transparent);
+      color:var(--text);
+      cursor:pointer;
+      font-size:12px;
+      font-weight:600;
+    }
+
+    form{
+      display:grid;
+      grid-template-columns: 1.4fr 1fr 1fr auto;
+      gap:10px;
+      margin:12px 0 14px;
+    }
+
+    input[type="text"], select, input[type="date"]{
+      width:100%;
+      padding:12px 12px;
+      border-radius:12px;
+      border:1px solid var(--border);
+      background: color-mix(in oklab, var(--card) 78%, transparent);
+      color:var(--text);
+      outline:none;
+      font-family: inherit;
+    }
+    input[type="text"]::placeholder{color:color-mix(in oklab, var(--muted) 70%, transparent)}
+    input[type="date"]{color-scheme: light dark;}
+
+    button{
+      padding:12px 14px;
+      border-radius:12px;
+      border:1px solid var(--border);
+      background: var(--btnBg);
+      color:var(--text);
+      cursor:pointer;
+      font-weight:700;
+      font-family: inherit;
+    }
+    button:hover{background: var(--btnBgHover)}
+
+    .row{
+      display:flex;
+      gap:10px;
+      flex-wrap:wrap;
+      align-items:center;
+      justify-content:space-between;
+      margin:6px 0 10px;
+    }
+
+    .filters{display:flex;gap:8px;flex-wrap:wrap}
+
+    .chip{
+      padding:8px 10px;
+      border-radius:999px;
+      border:1px solid var(--border);
+      background: color-mix(in oklab, var(--card) 78%, transparent);
+      color:var(--muted);
+      cursor:pointer;
+      font-size:12px;
+      font-weight:650;
+      font-family: inherit;
+    }
+    .chip[data-active="true"]{
+      background: color-mix(in oklab, var(--accent) 18%, var(--card));
+      color: var(--text);
+      border-color: color-mix(in oklab, var(--accent) 30%, var(--border));
+    }
+
+    .actions{display:flex;gap:8px;flex-wrap:wrap}
+
+    .mini{
+      padding:8px 10px;
+      border-radius:12px;
+      border:1px solid var(--border);
+      background: color-mix(in oklab, var(--card) 75%, transparent);
+      color: var(--muted);
+      cursor:pointer;
+      font-size:12px;
+      font-weight:650;
+      font-family: inherit;
+    }
+    .mini:hover{background: color-mix(in oklab, var(--card) 68%, transparent)}
+    .danger{background: var(--dangerBg); color: var(--text)}
+    .danger:hover{background: var(--dangerBgHover)}
+
+    ul{
+      list-style:none;
+      padding:0;
+      margin:0;
+      display:flex;
+      flex-direction:column;
+      gap:8px;
+    }
+
+    .item{
+      display:grid;
+      grid-template-columns: 22px 1fr auto;
+      gap:10px;
+      align-items:start;
+      padding:10px 10px;
+      border:1px solid var(--border);
+      border-radius:14px;
+      background: color-mix(in oklab, var(--card) 72%, transparent);
+    }
+
+    .check{
+      margin-top:3px;
+      width:18px;
+      height:18px;
+      accent-color: var(--ok);
+      cursor:pointer;
+    }
+
+    .main{
+      display:flex;
+      flex-direction:column;
+      gap:6px;
+      min-width:0;
+    }
+
+    .line1{
+      display:flex;
+      gap:10px;
+      flex-wrap:wrap;
+      align-items:center;
+    }
+
+    .subject{
+      display:inline-flex;
+      align-items:center;
+      gap:8px;
+      padding:6px 10px;
+      border-radius:999px;
+      border:1px solid var(--border);
+      font-size:12px;
+      font-weight:750;
+      color: var(--text);
+      background: color-mix(in oklab, var(--card) 70%, transparent);
+      max-width:100%;
+    }
+    .dot{
+      width:10px;
+      height:10px;
+      border-radius:999px;
+      background: var(--subjColor, var(--accent));
+      box-shadow: 0 0 0 3px color-mix(in oklab, var(--subjColor, var(--accent)) 18%, transparent);
+      flex:0 0 auto;
+    }
+
+    .text{
+      font-size:14px;
+      line-height:1.25;
+      word-break: break-word;
+      min-width:0;
+    }
+    .text.done{
+      color: color-mix(in oklab, var(--muted) 80%, transparent);
+      text-decoration: line-through;
+    }
+
+    .meta{
+      display:flex;
+      gap:10px;
+      flex-wrap:wrap;
+      align-items:center;
+      color: var(--muted);
+      font-size:12px;
+    }
+
+    .tag{
+      padding:4px 8px;
+      border-radius:999px;
+      border:1px solid var(--border);
+      background: color-mix(in oklab, var(--card) 70%, transparent);
+      color: var(--muted);
+      font-weight:700;
+    }
+    .tag.bad{color: var(--text); background: color-mix(in oklab, var(--bad) 16%, var(--card)); border-color: color-mix(in oklab, var(--bad) 26%, var(--border));}
+    .tag.warn{color: var(--text); background: color-mix(in oklab, var(--warn) 14%, var(--card)); border-color: color-mix(in oklab, var(--warn) 26%, var(--border));}
+    .tag.ok{color: var(--text); background: color-mix(in oklab, var(--ok) 14%, var(--card)); border-color: color-mix(in oklab, var(--ok) 26%, var(--border));}
+
+    .right{
+      display:flex;
+      gap:8px;
+      align-items:center;
+      justify-content:flex-end;
+      padding-left:8px;
+    }
+
+    .empty{
+      color: var(--muted);
+      border:1px dashed color-mix(in oklab, var(--border) 75%, transparent);
+      border-radius:14px;
+      padding:14px;
+      text-align:center;
+      margin-top:8px;
+      background: color-mix(in oklab, var(--card) 70%, transparent);
+    }
+
+    @media (max-width: 760px){
+      form{grid-template-columns: 1fr 1fr; }
+      form button{grid-column: 1 / -1;}
+    }
+  </style>
+</head>
+<body>
+  <main class="app" id="appRoot">
+    <header>
+      <div>
+        <h1>Tareas del cole</h1>
+        <p class="subtitle">Elegí materia, poné fecha de entrega y activá modo oscuro/claro. Todo se guarda en este navegador.</p>
+      </div>
+      <div class="topRight">
+        <button id="themeBtn" class="toggle" type="button">Modo: Oscuro</button>
+        <div id="counter" class="pill">0 pendientes</div>
+      </div>
+    </header>
+
+    <form id="todoForm">
+      <input id="todoInput" type="text" placeholder="Ej: Terminar ejercicios 1 a 10" autocomplete="off" />
+      <select id="subjectSelect" aria-label="Materia"></select>
+      <input id="dueDate" type="date" aria-label="Fecha de entrega" />
+      <button type="submit">Agregar</button>
+    </form>
+
+    <div class="row">
+      <div class="filters">
+        <button type="button" class="chip" data-filter="all" data-active="true">Todas</button>
+        <button type="button" class="chip" data-filter="open" data-active="false">Pendientes</button>
+        <button type="button" class="chip" data-filter="done" data-active="false">Hechas</button>
+      </div>
+      <div class="actions">
+        <button type="button" id="clearDone" class="mini">Borrar hechas</button>
+        <button type="button" id="clearAll" class="mini danger">Borrar todo</button>
+      </div>
+    </div>
+
+    <ul id="list"></ul>
+    <div id="empty" class="empty" style="display:none;">No hay tareas todavía. Escribí una, elegí materia y fecha, y tocá “Agregar”.</div>
+  </main>
+
+  <script>
+    const SUBJECTS = [
+      { name: "Lengua y Literatura", color: "#f472b6" },
+      { name: "Matemática", color: "#60a5fa" },
+      { name: "FVT", color: "#34d399" },
+      { name: "SCC", color: "#a78bfa" },
+      { name: "Economía Política", color: "#fbbf24" },
+      { name: "Ciudadanía y Política", color: "#fb7185" },
+      { name: "Química", color: "#2dd4bf" },
+      { name: "Historia", color: "#f97316" },
+      { name: "Formación Cristiana", color: "#22c55e" },
+      { name: "Filosofía", color: "#e879f9" },
+      { name: "Geografía", color: "#38bdf8" },
+    ];
+
+    const SUBJECT_MAP = Object.fromEntries(SUBJECTS.map(s => [s.name, s.color]));
+
+    let todos = [];
+    let currentFilter = "all";
+    let theme = "dark";
+
+    const STORAGE_KEY = "tareas-del-cole-v2";
+    const THEME_KEY = "tareas-del-cole-theme";
+
+    const root = document.documentElement;
+    const form = document.getElementById("todoForm");
+    const input = document.getElementById("todoInput");
+    const subjectSelect = document.getElementById("subjectSelect");
+    const dueDate = document.getElementById("dueDate");
+    const list = document.getElementById("list");
+    const empty = document.getElementById("empty");
+    const counter = document.getElementById("counter");
+    const clearDoneBtn = document.getElementById("clearDone");
+    const clearAllBtn = document.getElementById("clearAll");
+    const chips = Array.from(document.querySelectorAll(".chip"));
+    const themeBtn = document.getElementById("themeBtn");
+
+    function safeUUID() {
+      return (crypto.randomUUID ? crypto.randomUUID() : String(Date.now() + Math.random()));
+    }
+
+    function todayLocalISO() {
+      const d = new Date();
+      d.setHours(0,0,0,0);
+      const y = d.getFullYear();
+      const m = String(d.getMonth()+1).padStart(2, "0");
+      const day = String(d.getDate()).padStart(2, "0");
+      return `${y}-${m}-${day}`;
+    }
+
+    function parseISODateLocal(iso) {
+      const [y, m, d] = iso.split("-").map(Number);
+      const dt = new Date(y, m - 1, d);
+      dt.setHours(0,0,0,0);
+      return dt;
+    }
+
+    function daysDiffFromToday(dueIso) {
+      if (!dueIso) return null;
+      const due = parseISODateLocal(dueIso);
+      const now = new Date();
+      now.setHours(0,0,0,0);
+      const ms = due.getTime() - now.getTime();
+      return Math.round(ms / (24*60*60*1000));
+    }
+
+    function dueTag(dueIso, done) {
+      if (!dueIso) return null;
+      if (done) return { text: "Entregada", kind: "ok" };
+
+      const diff = daysDiffFromToday(dueIso);
+      if (diff === null) return null;
+
+      if (diff < 0) return { text: "Atrasada", kind: "bad" };
+      if (diff === 0) return { text: "Vence hoy", kind: "warn" };
+      if (diff === 1) return { text: "Vence mañana", kind: "warn" };
+      return { text: `Faltan ${diff} días`, kind: "tag" };
+    }
+
+    function applyTheme() {
+      root.setAttribute("data-theme", theme);
+      themeBtn.textContent = `Modo: ${theme === "dark" ? "Oscuro" : "Claro"}`;
+      localStorage.setItem(THEME_KEY, theme);
+    }
+
+    function toggleTheme() {
+      theme = (theme === "dark") ? "light" : "dark";
+      applyTheme();
+    }
+
+    function load() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        todos = raw ? JSON.parse(raw) : [];
+      } catch {
+        todos = [];
+      }
+
+      const savedTheme = localStorage.getItem(THEME_KEY);
+      theme = (savedTheme === "light" || savedTheme === "dark") ? savedTheme : "dark";
+    }
+
+    function save() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(todos));
+    }
+
+    function setFilter(next) {
+      currentFilter = next;
+      chips.forEach(c => c.dataset.active = String(c.dataset.filter === next));
+      render();
+    }
+
+    function filteredTodos() {
+      if (currentFilter === "open") return todos.filter(t => !t.done);
+      if (currentFilter === "done") return todos.filter(t => t.done);
+      return todos;
+    }
+
+    function updateCounter() {
+      const pending = todos.filter(t => !t.done).length;
+      counter.textContent = pending === 1 ? "1 pendiente" : `${pending} pendientes`;
+    }
+
+    function render() {
+      list.innerHTML = "";
+      const items = filteredTodos();
+
+      empty.style.display = (todos.length === 0) ? "block" : "none";
+      updateCounter();
+
+      for (const t of items) {
+        const li = document.createElement("li");
+        li.className = "item";
+
+        const cb = document.createElement("input");
+        cb.type = "checkbox";
+        cb.className = "check";
+        cb.checked = t.done;
+        cb.addEventListener("change", () => {
+          t.done = cb.checked;
+          save();
+          render();
+        });
+
+        const main = document.createElement("div");
+        main.className = "main";
+
+        const line1 = document.createElement("div");
+        line1.className = "line1";
+
+        const subject = document.createElement("div");
+        subject.className = "subject";
+        subject.style.setProperty("--subjColor", SUBJECT_MAP[t.subject] || "#7c5cff");
+
+        const dot = document.createElement("span");
+        dot.className = "dot";
+
+        const subjText = document.createElement("span");
+        subjText.textContent = t.subject;
+
+        subject.appendChild(dot);
+        subject.appendChild(subjText);
+
+        const text = document.createElement("div");
+        text.className = "text" + (t.done ? " done" : "");
+        text.textContent = t.text;
+
+        line1.appendChild(subject);
+        line1.appendChild(text);
+
+        const meta = document.createElement("div");
+        meta.className = "meta";
+
+        const due = document.createElement("span");
+        due.className = "tag";
+        due.textContent = t.dueDate ? `Entrega: ${t.dueDate}` : "Sin fecha";
+
+        const tag = dueTag(t.dueDate, t.done);
+        const tagEl = document.createElement("span");
+        tagEl.className = "tag";
+        if (tag) {
+          tagEl.textContent = tag.text;
+          if (tag.kind === "bad") tagEl.classList.add("bad");
+          if (tag.kind === "warn") tagEl.classList.add("warn");
+          if (tag.kind === "ok") tagEl.classList.add("ok");
+        } else {
+          tagEl.textContent = "—";
+        }
+
+        meta.appendChild(due);
+        meta.appendChild(tagEl);
+
+        main.appendChild(line1);
+        main.appendChild(meta);
+
+        const right = document.createElement("div");
+        right.className = "right";
+
+        const del = document.createElement("button");
+        del.type = "button";
+        del.className = "mini";
+        del.textContent = "Eliminar";
+        del.addEventListener("click", () => {
+          todos = todos.filter(x => x.id !== t.id);
+          save();
+          render();
+        });
+
+        right.appendChild(del);
+
+        li.appendChild(cb);
+        li.appendChild(main);
+        li.appendChild(right);
+        list.appendChild(li);
+      }
+    }
+
+    function populateSubjects() {
+      subjectSelect.innerHTML = "";
+      for (const s of SUBJECTS) {
+        const opt = document.createElement("option");
+        opt.value = s.name;
+        opt.textContent = s.name;
+        subjectSelect.appendChild(opt);
+      }
+    }
+
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const text = input.value.trim();
+      const subject = subjectSelect.value;
+      const date = dueDate.value;
+
+      if (!text) return;
+      if (!subject) return;
+
+      todos.unshift({
+        id: safeUUID(),
+        text,
+        subject,
+        dueDate: date || "",
+        done: false,
+        createdAt: Date.now()
+      });
+
+      input.value = "";
+      save();
+      render();
+      input.focus();
+    });
+
+    chips.forEach(chip => {
+      chip.addEventListener("click", () => setFilter(chip.dataset.filter));
+    });
+
+    clearDoneBtn.addEventListener("click", () => {
+      todos = todos.filter(t => !t.done);
+      save();
+      render();
+    });
+
+    clearAllBtn.addEventListener("click", () => {
+      todos = [];
+      save();
+      render();
+    });
+
+    themeBtn.addEventListener("click", toggleTheme);
+
+    load();
+    applyTheme();
+    populateSubjects();
+    dueDate.value = todayLocalISO();
+    render();
+  </script>
+</body>
+</html>
